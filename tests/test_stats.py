@@ -1,8 +1,6 @@
 """Check the hand-written statistics against statsmodels / scipy reference implementations."""
 
-import numpy as np
 import pytest
-from scipy import stats as sps
 from statsmodels.stats.power import NormalIndPower
 from statsmodels.stats.proportion import (
     confint_proportions_2indep, proportion_effectsize, proportions_ztest,

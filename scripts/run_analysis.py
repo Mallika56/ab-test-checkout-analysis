@@ -17,15 +17,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import duckdb  # noqa: E402
-import matplotlib  # noqa: E402
+import duckdb
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
-import statsmodels.formula.api as smf  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
+import statsmodels.formula.api as smf
 
-from abtest import data, stats  # noqa: E402
+from abtest import data, stats
 
 RES, IMG = ROOT / "docs/results", ROOT / "docs/img"
 RES.mkdir(parents=True, exist_ok=True)
@@ -118,7 +118,7 @@ out["country_interaction_lr_test"] = {"lr_stat": float(lr), "df": 2,
                                       "p_value": float(stats.stats.chi2.sf(lr, 2))}
 
 # Peeking: how often would daily checking "find" a winner when there is none?
-per_day = int(round(min(n_c, n_t) / out["design"]["days"]))
+per_day = round(min(n_c, n_t) / out["design"]["days"])
 out["peeking_simulation"] = stats.peeking_false_positive_rate(p0, per_day, out["design"]["days"])
 
 # ---------------------------------------------------------------- 6. decision

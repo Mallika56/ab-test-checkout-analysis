@@ -123,13 +123,7 @@ out["peeking_simulation"] = stats.peeking_false_positive_rate(p0, per_day, out["
 
 # ---------------------------------------------------------------- 6. decision
 practical_threshold = 0.01  # business wants at least +1% relative lift to justify the change
-out["decision"] = {
-    "practical_threshold_rel": practical_threshold,
-    "statistically_significant": primary.p_value < 0.05,
-    "ci_excludes_practical_lift": primary.rel_ci_high < practical_threshold,
-    "recommendation": "Do not ship the new page" if primary.rel_ci_high < practical_threshold
-                      else ("Ship" if primary.rel_ci_low > 0 else "Inconclusive: extend or redesign"),
-}
+out["decision"] = stats.decide(primary, practical_threshold)
 (RES / "readout.json").write_text(json.dumps(out, indent=2, default=str))
 print(json.dumps(out, indent=2, default=str))
 

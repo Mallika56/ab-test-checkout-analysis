@@ -130,6 +130,29 @@ def holm_adjust(p_values: list[float]) -> list[float]:
     return adjusted.tolist()
 
 
+# --------------------------------------------------------------------- decision
+def decide(primary: ProportionTest, practical_threshold: float) -> dict:
+    """Turn a two-proportion test result into a ship / don't-ship recommendation.
+
+    `practical_threshold` is the smallest relative lift (e.g. 0.01 for +1%) the
+    business considers worth shipping for. Three outcomes:
+
+    * the 95% CI's upper bound is below the threshold -> "Do not ship the new page"
+      (the data rules out a lift big enough to matter, even in the best case).
+    * the CI's lower bound is above 0 -> "Ship" (a real improvement, of some size,
+      is the only outcome consistent with the data).
+    * otherwise -> "Inconclusive: extend or redesign" (the CI straddles zero and
+      still reaches the practical threshold, so the test can't yet tell them apart).
+    """
+    return {
+        "practical_threshold_rel": practical_threshold,
+        "statistically_significant": primary.p_value < 0.05,
+        "ci_excludes_practical_lift": primary.rel_ci_high < practical_threshold,
+        "recommendation": "Do not ship the new page" if primary.rel_ci_high < practical_threshold
+                          else ("Ship" if primary.rel_ci_low > 0 else "Inconclusive: extend or redesign"),
+    }
+
+
 # --------------------------------------------------------------------- peeking
 def peeking_false_positive_rate(p: float, users_per_day_per_arm: int, days: int,
                                 sims: int = 2000, alpha: float = 0.05, seed: int = 11) -> dict:

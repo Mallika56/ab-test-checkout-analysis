@@ -64,3 +64,34 @@ def test_peeking_inflates_false_positives():
     r = stats.peeking_false_positive_rate(0.12, 2000, 15, sims=800)
     assert r["fixed_horizon_fpr"] == pytest.approx(0.05, abs=0.025)
     assert r["daily_peeking_fpr"] > 2 * r["fixed_horizon_fpr"]
+
+
+def test_decide_recommends_dont_ship_when_ci_upper_bound_below_threshold():
+    # Large n, clearly negative lift: CI is narrow and sits entirely below +1%.
+    r = stats.two_proportion_test(12000, 100000, 11800, 100000)
+    d = stats.decide(r, practical_threshold=0.01)
+    assert d["recommendation"] == "Do not ship the new page"
+    assert d["ci_excludes_practical_lift"] is True
+
+
+def test_decide_recommends_ship_when_ci_lower_bound_above_zero():
+    # Large n, clearly positive lift: CI sits entirely above 0 and above +1%.
+    r = stats.two_proportion_test(10000, 100000, 11000, 100000)
+    d = stats.decide(r, practical_threshold=0.01)
+    assert d["recommendation"] == "Ship"
+    assert d["ci_excludes_practical_lift"] is False
+
+
+def test_decide_recommends_inconclusive_when_ci_straddles_zero_and_threshold():
+    # Small n, ambiguous lift: CI is wide and straddles both 0 and +1%.
+    r = stats.two_proportion_test(120, 1000, 125, 1000)
+    d = stats.decide(r, practical_threshold=0.01)
+    assert d["recommendation"] == "Inconclusive: extend or redesign"
+    assert r.rel_ci_low < 0 < r.rel_ci_high
+
+
+def test_decide_reports_the_threshold_and_significance_it_was_given():
+    r = stats.two_proportion_test(10000, 100000, 11000, 100000)
+    d = stats.decide(r, practical_threshold=0.02)
+    assert d["practical_threshold_rel"] == 0.02
+    assert d["statistically_significant"] == (r.p_value < 0.05)

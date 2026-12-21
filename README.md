@@ -84,7 +84,7 @@ src/abtest/data.py      loading, integrity report, two cleaning strategies
 src/abtest/stats.py     SRM, power/MDE, z-test + CI, Bayesian, Holm, peeking simulation
 sql/                    integrity checks, daily and country conversion (DuckDB)
 scripts/run_analysis.py the full readout -> docs/results/readout.json + charts
-tests/                  14 tests: our formulas vs statsmodels/scipy, cleaning invariants
+tests/                  18 tests: our formulas vs statsmodels/scipy, cleaning invariants, decide()
 docs/decision_memo.md   the one-page recommendation
 learn/walkthrough.md    plain-language guide with interview Q&A
 ```
@@ -93,7 +93,7 @@ learn/walkthrough.md    plain-language guide with interview Q&A
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q              # 14 tests
+python -m pytest -q              # 18 tests
 python scripts/run_analysis.py   # prints the readout, writes results + charts
 ```
 
